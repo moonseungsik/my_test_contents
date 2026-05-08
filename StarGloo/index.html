@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Star-Gloo: 별의 요정</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbit&family=Noto+Sans+KR:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div id="game-container">
+        <!-- Background Stars -->
+        <div id="stars-background"></div>
+
+        <!-- Header / Turn Info -->
+        <header>
+            <h1>Star-Gloo <span class="subtitle">별의 요정</span></h1>
+
+            <!-- Centered Turn Info -->
+            <div id="turn-indicator-container">
+                현재 차례: <span id="current-player-name">플레이어 1</span>
+            </div>
+
+            <div id="game-info">
+                <button id="btn-use-telescope" class="action-btn secondary-btn"
+                    style="padding: 10px 15px; font-size: 0.9em;">✨ 별의 속삭임 힌트</button>
+                <button id="btn-bonus-rules" class="action-btn info-btn"
+                    style="padding: 10px 15px; font-size: 0.9em;">📜 보너스 규칙</button>
+            </div>
+        </header>
+
+        <!-- Main Game Area -->
+        <main>
+            <!-- Player 1 Area (Left) -->
+            <div class="player-area" id="player1-area">
+                <div class="planet p1-planet">
+                    <h2>플레이어 1</h2>
+                    <div class="score">점수: <span id="p1-score">0</span></div>
+                    <div class="collected-penguins" id="p1-collection"></div>
+                </div>
+            </div>
+
+            <!-- Central Game Zone -->
+            <div id="central-zone">
+                <!-- Top Army (15 Fairies) -->
+                <div id="top-cluster" class="fairy-cluster"></div>
+
+                <!-- Center Controls (Dice & Buttons) -->
+                <div id="center-controls">
+                    <div id="dice-container">
+                        <div class="dice" id="dice1"></div>
+                        <div class="dice" id="dice2"></div>
+                    </div>
+                    <div class="control-buttons" style="text-align: center;">
+                        <button id="btn-roll-dice" class="action-btn main-btn">🎲 주사위 굴리기</button>
+                        <div id="game-message"></div>
+                    </div>
+                </div>
+
+                <!-- Bottom Army (15 Fairies) -->
+                <div id="bottom-cluster" class="fairy-cluster"></div>
+            </div>
+
+            <!-- Player 2 Area (Right) -->
+            <div class="player-area" id="player2-area">
+                <div class="planet p2-planet">
+                    <h2>플레이어 2</h2>
+                    <div class="score">점수: <span id="p2-score">0</span></div>
+                    <div class="collected-penguins" id="p2-collection"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Quiz Modal -->
+        <div id="quiz-modal" class="modal hidden">
+            <div class="modal-content">
+                <h3>✨ 별의 속삭임 (퀴즈) ✨</h3>
+                <p id="quiz-question">질문이 여기에 표시됩니다.</p>
+                <div id="quiz-options"></div>
+                <p id="quiz-result" class="hidden"></p>
+                <button id="btn-close-quiz" class="hidden">닫기</button>
+            </div>
+        </div>
+
+        <!-- Bonus Rules Modal -->
+        <div id="bonus-modal" class="modal hidden">
+            <div class="modal-content">
+                <h3>📜 보너스 규칙 가이드</h3>
+                <div class="rules-content">
+                    <p><strong>1. 승리 조건:</strong> 15점 선취</p>
+                    <p><strong>2. 기본 점수:</strong> 별의 요정 1마리 = 1점</p>
+                    <p><strong>3. 별자리 보너스 (같은 색상 모으기):</strong><br>
+                        - 3개: <strong>+2점</strong><br>
+                        - 4개: <strong>+4점</strong><br>
+                        - 5개: <strong>+7점</strong></p>
+                    <p><strong>4. 힌트 (별의 속삭임):</strong><br>
+                        겨울철 별자리 퀴즈를 맞추면 요정이 품은 별 색깔을 몰래 엿볼 수 있어요.</p>
+                </div>
+                <button id="btn-close-bonus" class="action-btn">닫기</button>
+            </div>
+        </div>
+
+        <!-- Intro Rules Modal -->
+        <div id="intro-modal" class="modal">
+            <div class="modal-content">
+                <h2>✨ 별의 요정: Star-Gloo ✨</h2>
+                <div class="rules-content"
+                    style="text-align: left; padding: 10px 20px; font-size: 0.9em; line-height: 1.6;">
+                    <p><strong>1. 게임 목표:</strong> 별의 요정들을 모아 15점을 먼저 달성하세요!</p>
+                    <p><strong>2. 게임 방법:</strong>
+                    <ul style="margin: 5px 0; padding-left: 20px;">
+                        <li>주사위를 굴려 나온 색깔의 요정을 찾으세요.</li>
+                        <li><strong>기억력 테스트!</strong> 게임 시작 시 5초간 모든 요정의 색깔이 공개됩니다. 위치를 잘 기억해두세요!</li>
+                        <li>요정을 클릭하면 숨겨진 별의 색깔이 드러납니다.</li>
+                        <li>주사위 색깔과 일치하는 요정을 찾으면 획득! (두 마리 모두 맞추면 한 번 더!)</li>
+                    </ul>
+                    </p>
+                    <p><strong>3. 점수 규칙:</strong>
+                    <ul style="margin: 5px 0; padding-left: 20px;">
+                        <li>기본 점수: 1마리당 1점</li>
+                        <li><strong>세트 보너스:</strong> 같은 색상 3개(+2점), 4개(+4점), 5개(+7점)</li>
+                    </ul>
+                    </p>
+                    <p><strong>4. 힌트:</strong> 겨울철 별자리 퀴즈를 풀면 요정을 몰래 엿볼 수 있어요.</p>
+                </div>
+                <button id="btn-start-game" class="action-btn main-btn" style="margin-top: 15px; width: 80%;">게임
+                    시작</button>
+            </div>
+        </div>
+
+        <!-- Victory Modal -->
+        <div id="victory-modal" class="modal hidden">
+            <div class="modal-content victory-content">
+                <h2>🏆 게임 종료! 🏆</h2>
+                <p id="winner-message">승자는...</p>
+                <button onclick="location.reload()">다시 시작하기</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

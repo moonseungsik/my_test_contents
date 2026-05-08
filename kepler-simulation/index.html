@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="케플러의 3가지 법칙을 실험할 수 있는 인터랙티브 시뮬레이션입니다. 타원 궤도, 면적 속도 일정, 조화의 법칙을 직접 확인해보세요.">
+    <title>케플러의 법칙 시뮬레이션 (Kepler's Laws)</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Noto+Sans+KR:wght@300;400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/assignments.css">
+    <link rel="stylesheet" href="css/planet_list.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <header>
+            <div class="header-left">
+                <h1>🪐 케플러 법칙 시뮬레이션</h1>
+            </div>
+            <nav class="tabs">
+                <button class="tab-btn active" data-tab="law1">제1법칙: 타원 궤도의 법칙</button>
+                <button class="tab-btn" data-tab="law2">제2법칙: 면적 속도 일정의 법칙</button>
+                <button class="tab-btn" data-tab="law3">제3법칙: 조화의 법칙</button>
+                <button class="tab-btn special" data-tab="assignments">🎓 탐구 과제</button>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Law 1: Ellipses -->
+            <section id="law1" class="tab-content active">
+                <div class="canvas-wrapper">
+                    <canvas id="canvas1"></canvas>
+                    <div class="overlay-info">
+                        <div class="info-item">
+                            이심률 (e): <span id="val-eccentricity">0.00</span>
+                            <div class="help-icon" data-tooltip="0에 가까우면 원, 1에 가까우면 납작한 타원이 됩니다.">?</div>
+                        </div>
+                        <div class="info-item">긴반지름 (a): <span id="val-semimajor">0.00</span></div>
+                    </div>
+                </div>
+                <aside class="controls">
+                    <h2>제어판 (Controls)</h2>
+                    <div class="control-group">
+                        <label>시뮬레이션 재생</label>
+                        <div style="display: flex; gap: 5px;">
+                            <button id="btn-pause1" class="btn secondary" style="flex:1;">일시정지</button>
+                            <button id="btn-play1" class="btn primary" style="flex:1;">재생</button>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label for="input-e1">이심률(e) / 긴반지름(a) 설정</label>
+                        <div style="display: flex; gap: 5px;">
+                            <input type="number" id="input-e1" placeholder="e (0~0.9)" step="0.1" min="0" max="0.9"
+                                style="flex:1;">
+                            <input type="number" id="input-a1" placeholder="a (100~300)" step="10" min="100" max="350"
+                                style="flex:1;">
+                            <button id="btn-set1" class="btn secondary">적용</button>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label for="speed1">시뮬레이션 속도</label>
+                        <input type="range" id="speed1" min="0" max="2" step="0.1" value="1">
+                    </div>
+                    <div class="control-group">
+                        <label for="mass1" data-tooltip="태양의 질량을 조절합니다. 중력이 강해지면 궤도가 수축합니다.">태양 질량 (Gravity)</label>
+                        <input type="range" id="mass1" min="500" max="2000" step="100" value="1000">
+                    </div>
+                    <div class="control-group">
+                        <label>초기 설정</label>
+                        <button id="reset1" class="btn secondary">초기화</button>
+                    </div>
+                    <div class="description-box">
+                        <h3>학습 팁 💡</h3>
+                        <p>1. <strong>핑크색 행성</strong>을 마우스로 드래그해서 위치를 바꿔보세요.<br>
+                            2. 행성에 달린 <strong>파란색 화살표</strong>를 드래그하면 속도를 바꿀 수 있어요! 속도가 너무 빠르면 태양계를 탈출할 수도 있습니다.</p>
+                        <ul class="legend">
+                            <li><span class="dot sun"></span> 태양 (초점 1)</li>
+                            <li><span class="dot planet"></span> 행성</li>
+                            <li><span class="dot focus"></span> 빈 초점</li>
+                        </ul>
+                    </div>
+                </aside>
+            </section>
+
+            <!-- Law 2: Equal Areas -->
+            <section id="law2" class="tab-content">
+                <div class="canvas-wrapper">
+                    <canvas id="canvas2"></canvas>
+                </div>
+                <aside class="controls">
+                    <h2>제어판 (Controls)</h2>
+                    <div class="control-group">
+                        <label>시뮬레이션 재생</label>
+                        <div style="display: flex; gap: 5px;">
+                            <button id="btn-pause2" class="btn secondary" style="flex:1;">일시정지</button>
+                            <button id="btn-play2" class="btn primary" style="flex:1;">재생</button>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label for="eccentricity2">궤도 이심률 설정</label>
+                        <input type="range" id="eccentricity2" min="0" max="0.8" step="0.05" value="0.5">
+                    </div>
+                    <div class="control-group">
+                        <label class="checkbox-label" data-tooltip="일정한 시간 간격으로 점을 찍습니다.">
+                            <input type="checkbox" id="check-trace"> 타점 기록 (Trace Mode)
+                        </label>
+                    </div>
+                    <div class="control-group">
+                        <button id="add-planet2" class="btn primary" data-tooltip="새로운 행성을 추가합니다. 드래그해서 위치를 옮겨보세요!">행성
+                            추가 (+)</button>
+                    </div>
+                    <div class="control-group">
+                        <button id="btn-sweep" class="btn primary" data-tooltip="행성이 지나간 면적을 색칠합니다.">영역 휩쓸기
+                            (Sweep)</button>
+                        <button id="reset2" class="btn secondary">초기화</button>
+                    </div>
+
+                    <h3>행성별 데이터</h3>
+                    <div id="planet-list" class="planet-data-list">
+                        <!-- Items added dynamically -->
+                        <div class="planet-item">
+                            <span class="dot" style="background-color: #f472b6;"></span>
+                            면적: <span id="val-area">0</span> / 속도: <span id="val-speed">0</span>
+                        </div>
+                    </div>
+
+                    <div class="description-box">
+                        <h3>학습 팁 💡</h3>
+                        <p><strong>타점 기록</strong>을 켜보세요. 태양에 가까울 땐 점들의 간격이 넓고(빠름), 멀 때는 좁은(느림) 것을 확인할 수 있습니다.</p>
+                        <p><strong>행성 추가</strong> 버튼을 눌러 여러 행성을 만들고, 각각의 궤도 면적을 비교해보세요!</p>
+                    </div>
+                </aside>
+            </section>
+
+            <!-- Law 3: Harmonies -->
+            <section id="law3" class="tab-content">
+                <div class="canvas-wrapper split-view">
+                    <canvas id="canvas3"></canvas>
+                    <div class="graph-container">
+                        <canvas id="graph3"></canvas>
+                    </div>
+                </div>
+                <aside class="controls">
+                    <h2>제어판 (Controls)</h2>
+                    <div class="control-group">
+                        <label>나만의 행성 만들기</label>
+                        <div style="display: flex; gap: 5px;">
+                            <input type="number" id="input-radius" placeholder="거리 (100~350)" min="100" max="350">
+                            <button id="add-custom" class="btn primary">추가</button>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <button id="add-solar-system" class="btn secondary">태양계 불러오기</button>
+                        <button id="reset3" class="btn secondary">초기화</button>
+                    </div>
+
+                    <div class="control-group">
+                        <label class="checkbox-label" data-tooltip="그래프의 축을 로그 스케일로 변환합니다. 기울기가 1.5가 됨을 확인하세요.">
+                            <input type="checkbox" id="check-log"> 로그 그래프 (Log-Log)
+                        </label>
+                    </div>
+
+                    <div class="data-table-container">
+                        <table id="data3">
+                            <thead>
+                                <tr>
+                                    <th>행성</th>
+                                    <th>주기(T)</th>
+                                    <th>거리(a)</th>
+                                    <th>T²/a³</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="description-box">
+                        <h3>학습 목표</h3>
+                        <p>행성의 공전 주기의 제곱(T<sup>2</sup>)은 궤도 장반경의 세제곱(a<sup>3</sup>)에 비례함을 확인합니다. <br> ( T<sup>2</sup> =
+                            k · a<sup>3</sup> )</p>
+                    </div>
+                </aside>
+            </section>
+
+            <!-- Assignments Section -->
+            <section id="assignments" class="tab-content" style="overflow-y: auto;">
+                <div class="assignment-wrapper" style="max-width: 800px; margin: 0 auto; color: var(--text-primary);">
+                    <h2 style="font-size: 2rem; color: var(--accent-color); margin-bottom: 20px;">🎓 학생 주도 탐구 과제</h2>
+
+                    <div class="quest-card" onclick="switchTab('law1')" style="cursor: pointer;">
+                        <h3>1. 타원 궤도 그리기 대회 (Level 1)</h3>
+                        <p>이심률(<i>e</i>)을 0.1부터 0.9까지 변화시키면서 궤도를 만들어보세요. 이심률이 커질수록 초점 거리(<i>c</i>)와 장반경(<i>a</i>)은 어떻게
+                            변하나요?</p>
+                        <span class="btn secondary" style="font-size: 0.8rem;">👉 실습하러 가기</span>
+                    </div>
+
+                    <div class="quest-card" onclick="switchTab('law2')" style="cursor: pointer;">
+                        <h3>2. 면적 속도 검증 (Level 2)</h3>
+                        <p>제2법칙 탭에서 <strong>타점 기록</strong> 기능을 켜세요. 태양에 가까운 곳(근일점)과 먼 곳(원일점)에서 점들의 간격을 비교해보세요.
+                            <strong>구간 속력</strong> 값을 기록하여 거리와의 곱이 일정한지 확인해보세요.
+                        </p>
+                        <span class="btn secondary" style="font-size: 0.8rem;">👉 실습하러 가기</span>
+                    </div>
+
+                    <div class="quest-card" onclick="switchTab('law1')" style="cursor: pointer;">
+                        <h3>3. 제2의 지구 찾기 (Level 3)</h3>
+                        <p>제1법칙 탭에서 <strong>태양 질량</strong>을 1500 (1.5배)으로 늘려보세요. 지구가 원래 주기(1년)를 유지하려면, 태양에서 더 멀어져야 할까요
+                            가까워져야 할까요? 직접 시뮬레이션으로 찾아보세요!</p>
+                        <span class="btn secondary" style="font-size: 0.8rem;">👉 실습하러 가기</span>
+                    </div>
+
+                    <div class="quest-card" onclick="switchTab('law3')" style="cursor: pointer;">
+                        <h3>4. 로그 그래프의 비밀 (Advanced)</h3>
+                        <p>제3법칙 탭에서 <strong>로그 그래프</strong>를 켜보세요. 그래프의 기울기가 1도 아니고 2도 아닌, 정확히 **1.5**가 되는 이유를 케플러 제3법칙
+                            수식(T<sup>2</sup> ∝ a<sup>3</sup>)을 이용해 증명해보세요.</p>
+                        <p class="hint">힌트: 양변에 로그를 취해보세요. log(T<sup>2</sup>) = ...</p>
+                        <span class="btn secondary" style="font-size: 0.8rem;">👉 실습하러 가기</span>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/renderer.js"></script>
+    <script src="js/physics.js"></script>
+    <script src="js/law1.js"></script>
+    <script src="js/law2.js"></script>
+    <script src="js/law3.js"></script>
+    <script src="js/assignments.js"></script>
+    <script src="js/main.js"></script>
+
+</body>
+
+</html>

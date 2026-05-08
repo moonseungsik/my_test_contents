@@ -1,0 +1,61 @@
+/* ... existing styles ... */
+
+.planet-data-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 300px;
+    /* Increased height for history */
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.planet-item {
+    display: flex;
+    flex-direction: column;
+    /* Changed to column to hold history */
+    gap: 5px;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.planet-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.planet-item.selected {
+    background: rgba(56, 189, 248, 0.1);
+    border-color: var(--accent-color);
+}
+
+.planet-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    width: 100%;
+}
+
+.sweep-history {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-left: 20px;
+    padding-left: 8px;
+    border-left: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.sweep-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 0;
+}
+
+.sweep-row span.val {
+    color: #fff;
+    font-weight: bold;
+}

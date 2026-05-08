@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>달 탐험 놀이터 (Moon Exploration Suite)</title>
+
+    <!-- Fonts: Use a cute, readable font for kids -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+
+    <!-- Core Styles -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- External Libraries -->
+    <!-- Matter.js for Physics (Tab 1) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <!-- Phaser.js for Game (Tab 3) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.60.0/phaser.min.js"></script>
+    <!-- Confetti for rewards -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+</head>
+
+<body>
+
+    <div id="app-container">
+        <!-- Main Header -->
+        <header class="main-header">
+            <h1>🚀 달 탐험 놀이터 🌕</h1>
+            <div class="sound-controls">
+                <button id="btn-sound-toggle" class="icon-btn">🔊</button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-target="tab-crater">
+                <span class="icon">☄️</span><span class="label">크레이터 연구소</span>
+            </button>
+            <button class="tab-btn" data-target="tab-reveal">
+                <span class="icon">🔦</span><span class="label">달의 비밀 지도</span>
+            </button>
+            <button class="tab-btn" data-target="tab-drive">
+                <span class="icon">🚙</span><span class="label">달구지 레이싱</span>
+            </button>
+            <button class="tab-btn" data-target="tab-puzzle">
+                <span class="icon">🧩</span><span class="label">달 조각 퍼즐</span>
+            </button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+
+            <!-- Tab 1: Crater Lab -->
+            <section id="tab-crater" class="tab-content active">
+                <div class="game-container" id="crater-game-container">
+                    <div class="game-container" id="crater-game-container">
+                        <div class="ui-overlay">
+                            <!-- Top Bar Controls -->
+                            <div class="top-controls-bar">
+                                <div class="control-panel-left">
+                                    <button class="action-btn icon-only btn-guide" data-mode="crater">❓</button>
+                                    <div class="minimap-container">
+                                        <div class="minimap-label">🛰️ 위성 사진 (Bird's Eye)</div>
+                                        <canvas id="crater-minimap" width="150" height="150"></canvas>
+                                    </div>
+                                    <button id="btn-spawn-debug" class="action-btn"
+                                        style="margin-top:10px; font-size: 0.9rem;">☄️ 운석 투하 (Test)</button>
+                                </div>
+
+                                <div class="gravity-info-panel">
+                                    <h2 id="gravity-title">🌑 달 (Moon)</h2>
+                                    <p id="gravity-desc">중력가속도: 1.6 m/s² (지구의 1/6)</p>
+                                </div>
+
+                                <div class="control-panel-right">
+                                    <div class="control-group">
+                                        <label>🪨 크기: <span id="val-size">중간</span></label>
+                                        <input type="range" id="input-size" min="10" max="50" value="30">
+                                    </div>
+                                    <div class="control-group">
+                                        <label>⚖️ 밀도: <span id="val-density">보통</span></label>
+                                        <input type="range" id="input-density" min="1" max="10" value="1">
+                                    </div>
+                                    <div class="btn-group">
+                                        <button id="btn-gravity-switch" class="action-btn">🌍 지구로 이동</button>
+                                        <button id="btn-reset-crater" class="action-btn icon-only">🔄</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mission Panel Removed for clearer view -->
+                            <!-- Modal for Enlarged Minimap -->
+                            <div id="minimap-modal" class="modal hidden">
+                                <div class="modal-content">
+                                    <span class="close-btn" id="btn-close-minimap">&times;</span>
+                                    <h2>🛰️ 위성 정밀 분석 (Satellite Zoom)</h2>
+                                    <canvas id="crater-minimap-large" width="400" height="400"></canvas>
+                                </div>
+                            </div>
+
+                        </div>
+                        <canvas id="crater-canvas"></canvas>
+                    </div>
+                    <canvas id="crater-canvas"></canvas>
+                </div>
+            </section>
+
+            <!-- Tab 2: Secret Map (Reveal) -->
+            <section id="tab-reveal" class="tab-content">
+                <div class="game-container" id="reveal-game-container"
+                    style="background-image: url('images/moon_secret.png'); background-size: 150%; background-position: center;">
+                    <div class="ui-overlay">
+                        <div class="tool-panel">
+                            <button class="tool-btn active" data-tool="scratch">🪙 동전 긁기</button>
+                            <button class="tool-btn" data-tool="flash">🔦 손전등</button>
+                            <button class="tool-btn btn-guide" data-mode="reveal" style="background:#5c6bc0;">❓
+                                설명서</button>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" id="reveal-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <canvas id="reveal-canvas"></canvas>
+
+                    <!-- Reveal Success Modal -->
+                    <div id="reveal-success-modal" class="modal hidden">
+                        <div class="modal-content">
+                            <h2>🎉 완성! 🎉</h2>
+                            <p>달의 숨겨진 비밀을 찾았어요!</p>
+                            <button id="btn-reveal-reset" class="action-btn">다시 하기 🔄</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 3: Moon Buggy (Drive) -->
+            <section id="tab-drive" class="tab-content">
+                <div class="game-container" id="drive-game-container">
+                    <!-- Phaser will inject canvas here -->
+                    <div class="ui-overlay" id="drive-ui">
+
+                        <!-- Top HUD -->
+                        <div class="drive-hud-top">
+                            <button class="action-btn icon-only btn-guide" data-mode="drive"
+                                style="margin-right: 15px;">❓</button>
+                            <div class="hud-item score-panel">
+                                <span class="hud-icon">🌟</span>
+                                <span id="drive-score">0</span>
+                            </div>
+                            <div class="hud-item distance-panel">
+                                <span class="hud-icon">🏁</span>
+                                <div class="distance-bar-bg">
+                                    <div id="drive-distance-bar" class="distance-bar-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom HUD (Fuel) -->
+                        <div class="drive-hud-bottom">
+                            <div class="fuel-gauge-container">
+                                <span class="hud-icon">🔋</span>
+                                <div class="fuel-bar-bg">
+                                    <div id="drive-fuel-bar" class="fuel-bar-fill" style="width: 100%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Result Modal (Hidden by default) -->
+                        <div id="drive-result-modal" class="drive-modal hidden">
+                            <div class="drive-modal-content">
+                                <h2 id="drive-result-title">STAGE CLEAR!</h2>
+                                <p id="drive-result-desc">달 표면을 무사히 통과했습니다.</p>
+                                <div class="drive-result-stats">
+                                    <div>⭐ 점수: <span id="drive-final-score">0</span></div>
+                                </div>
+                                <button id="btn-drive-action" class="action-btn">다음 스테이지 🚀</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 4: Puzzle -->
+            <section id="tab-puzzle" class="tab-content">
+                <div class="game-container" id="puzzle-game-container">
+                    <div class="puzzle-sidebar">
+                        <h3>조각 모음 <button class="icon-btn btn-guide" data-mode="puzzle"
+                                style="font-size:1rem; border:1px solid #aaa; border-radius:50%; width:24px; height:24px; line-height:20px; vertical-align:middle;">❓</button>
+                        </h3>
+                        <div id="puzzle-pieces-area" class="pieces-container">
+                            <!-- Draggable pieces will be generated here -->
+                        </div>
+                    </div>
+                    <div class="puzzle-board" id="puzzle-board-area">
+                        <!-- Canvas for the main Moon Map & Drop Zones -->
+                        <div id="puzzle-play-area"
+                            style="position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center;">
+                            <div class="moon-map-target" id="moon-map-target">
+                                <!-- Canvas for the Moon Image -->
+                                <canvas id="moon-puzzle-canvas"></canvas>
+                            </div>
+                            <div class="puzzle-credit">어린이천문대 알골쌤 사진</div>
+                        </div>
+                    </div>
+                    <div id="puzzle-success-modal" class="modal hidden">
+                        <div class="modal-content">
+                            <h2>🎉 완 성! 🎉</h2>
+                            <p>달 탐험가 인증서를 받았어요!</p>
+                            <button id="btn-puzzle-reset">다시 하기</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+    </div>
+    </section>
+
+    </main>
+
+    <!-- Global Guide Modal -->
+    <div id="guide-modal" class="modal hidden">
+        <div class="modal-content guide-content">
+            <span class="close-btn" id="btn-close-guide">&times;</span>
+            <h2 id="guide-title">게임 방법</h2>
+            <div id="guide-body" class="guide-body">
+                <!-- Dynamic Content -->
+            </div>
+        </div>
+    </div>
+
+    </div>
+
+    <!-- Application Scripts -->
+    <script src="js/main.js"></script>
+    <script src="js/crater.js"></script>
+    <script src="js/reveal.js"></script>
+    <script src="js/drive.js"></script>
+    <script src="js/puzzle.js"></script>
+
+</body>
+
+</html>

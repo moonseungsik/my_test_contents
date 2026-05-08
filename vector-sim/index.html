@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>초등학생을 위한 벡터와 스칼라 탐험</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Sidebar / Navigation -->
+        <nav id="sidebar">
+            <h1 class="logo">벡터와 스칼라 🚀</h1>
+            <div class="menu">
+                <!-- 1. Vector Learning -->
+                <div class="menu-category">
+                    <div class="category-title">1. 벡터 학습</div>
+                    <button class="menu-btn" data-mode="def-vector" title="벡터란 무엇인가요?">📖 벡터의 정의</button>
+                    <button class="menu-btn" data-mode="explore" title="벡터를 직접 만들어봐요!">🔍 벡터 탐구</button>
+                    <button class="menu-btn" data-mode="addition" title="벡터를 더해봅시다!">➕ 벡터 덧셈</button>
+                    <button class="menu-btn" data-mode="dot-product" title="힘의 효율을 알아봐요!">⚡ 벡터의 곱(일)</button>
+                </div>
+
+                <!-- 2. Scalar Learning -->
+                <div class="menu-category">
+                    <div class="category-title">2. 스칼라 학습</div>
+                    <button class="menu-btn" data-mode="def-scalar" title="스칼라란 무엇인가요?">📖 스칼라 정의</button>
+                    <button class="menu-btn" data-mode="scalar-ops" title="물약을 섞어봐요!">🧪 스칼라 연산</button>
+                    <button class="menu-btn" data-mode="scalar" title="벡터를 늘리고 줄여봐요!">📏 스칼라 곱</button>
+                </div>
+
+                <!-- 3. Comparison -->
+                <div class="menu-category">
+                    <div class="category-title">3. 비교 체험</div>
+                    <button class="menu-btn" data-mode="compare" title="숫자와 화살표의 차이">⚖️ 스칼라 vs 벡터</button>
+                    <!-- Sub-modes can be handled within compare mode or as buttons here. keeping simple for now -->
+                </div>
+
+                <!-- 4. Challenge -->
+                <div class="menu-category">
+                    <div class="category-title">4. 심화 및 게임</div>
+                    <button class="menu-btn" data-mode="game" title="보물을 찾아라!">💎 보물 찾기</button>
+                    <button class="menu-btn" data-mode="advanced" title="각도의 비밀">🔬 심화 실험</button>
+                </div>
+            </div>
+
+            <div id="info-panel" class="glass-panel">
+                <h3>현재 상태</h3>
+                <div id="status-content">
+                    벡터를 화면에 추가해보세요!
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Display Area -->
+        <main id="main-display">
+            <div id="canvas-container">
+                <canvas id="sim-canvas"></canvas>
+
+                <!-- Overlay UI Controls (Absolute positioned) -->
+                <div id="overlay-controls">
+                    <!-- Explore / Common -->
+                    <div id="explore-controls" class="control-group">
+                        <label><input type="checkbox" id="show-components" checked> 성분 표시</label>
+                        <label><input type="checkbox" id="show-grid" checked> 모눈종이</label>
+                        <button id="btn-delete-vec" class="secondary-btn"
+                            style="padding: 2px 8px; font-size: 0.8rem;">선택 삭제 (Del)</button>
+                    </div>
+
+                    <!-- Scalar Scale -->
+                    <div id="scalar-controls" class="control-group hidden">
+                        <label>스칼라 값: <span id="scalar-val">1.0</span></label>
+                        <input type="range" id="scalar-slider" min="-3" max="3" step="0.5" value="1">
+                    </div>
+
+                    <!-- Addition -->
+                    <div id="addition-controls" class="control-group hidden">
+                        <button id="show-sum" class="action-btn">합 구하기 (Resultant)</button>
+                        <button id="reset-addition" class="secondary-btn">초기화</button>
+                    </div>
+
+                    <!-- NEW: Dot Product Controls -->
+                    <div id="dot-product-controls" class="control-group hidden">
+                        <div style="text-align: center; margin-bottom: 5px; font-size: 0.9rem;">
+                            <strong>상자 밀기 (일의 양)</strong><br>
+                            힘의 방향이 이동 방향과 같을수록 힘이 셉니다!
+                        </div>
+                    </div>
+
+                    <!-- Scalar Ops -->
+                    <div id="scalar-ops-controls" class="control-group hidden">
+                        <label>물약 A: <input type="number" id="scalar-a" value="3" min="0" max="10"
+                                style="width: 50px;"></label>
+                        <label>물약 B: <input type="number" id="scalar-b" value="4" min="0" max="10"
+                                style="width: 50px;"></label>
+                        <button id="btn-scalar-add" class="action-btn">섞기 (+)</button>
+                        <button id="btn-scalar-mult" class="action-btn">복제 (x2)</button>
+                    </div>
+
+                    <!-- Comparison -->
+                    <div id="compare-controls" class="control-group hidden" style="flex-direction: column;">
+                        <div id="compare-menu-btns" style="display: flex; gap: 5px;">
+                            <button id="btn-comp-switch" class="action-btn">스칼라 vs 벡터</button>
+                            <button id="btn-comp-river" class="action-btn">강물 수영</button>
+                            <button id="btn-comp-dist" class="action-btn">거리 vs 변위</button>
+                        </div>
+
+                        <!-- Sub Controls Container -->
+                        <div id="compare-sub-controls" class="hidden" style="margin-top: 5px; text-align: center;">
+                            <span id="comp-desc" style="font-size: 0.9rem; color: #636e72;">설명</span>
+
+                            <!-- River Specific -->
+                            <div id="river-controls" class="hidden" style="margin: 5px 0;">
+                                <label>배 속도: <input type="number" id="river-boat-speed" value="5"
+                                        style="width:40px;"></label>
+                                <label>강 속도: <input type="number" id="river-flow-speed" value="3"
+                                        style="width:40px;"></label>
+                            </div>
+
+                            <div style="margin-top:5px;">
+                                <button id="reset-dist" class="secondary-btn hidden" title="파란색 선(이동 경로)을 모두 지웁니다.">경로
+                                    지우기 🧹</button>
+                                <button id="btn-comp-back" class="secondary-btn">뒤로가기</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Game -->
+                    <div id="game-controls" class="control-group hidden" style="flex-direction: column;">
+                        <div id="game-mission" style="font-size: 0.9rem; margin-bottom: 5px; color: #d63031;">미션 정보
+                        </div>
+                        <div style="display: flex; gap: 5px;">
+                            <button id="check-answer" class="action-btn">정답 확인!</button>
+                            <button id="reset-game" class="secondary-btn">다시 하기</button>
+                        </div>
+                    </div>
+
+                    <!-- Advanced -->
+                    <div id="advanced-controls" class="control-group hidden" style="flex-direction: column;">
+                        <div style="display: flex; gap: 10px; margin-bottom: 5px;">
+                            <label>힘 A: <input type="number" id="adv-mag-a" value="4" min="1" max="10"
+                                    style="width:40px;"></label>
+                            <label>힘 B: <input type="number" id="adv-mag-b" value="4" min="1" max="10"
+                                    style="width:40px;"></label>
+                        </div>
+                        <label>사이각: <span id="angle-val">90</span>°</label>
+                        <input type="range" id="angle-slider" min="0" max="180" step="5" value="90">
+                    </div>
+                </div>
+
+                <!-- Whiteboard Overlay -->
+                <div id="whiteboard" class="hidden">
+                    <div class="board-frame">
+                        <div class="board-content">
+                            <!-- Definition content injected here -->
+                        </div>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button onclick="document.getElementById('whiteboard').classList.add('hidden')"
+                                class="action-btn">닫기</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Independent Vector Creator Panel -->
+            <div id="vector-creator" class="control-group glass-panel"
+                style="position: absolute; bottom: 20px; right: 20px; flex-direction: column; align-items: flex-start;">
+                <h4>벡터 생성기</h4>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <label>X: <input type="number" id="new-vec-x" value="3" style="width: 40px;"></label>
+                    <label>Y: <input type="number" id="new-vec-y" value="2" style="width: 40px;"></label>
+                </div>
+                <button id="btn-add-vector" class="action-btn" style="width: 100%; margin-top: 10px;">추가하기 (+)</button>
+            </div>
+
+            <div id="tooltip" class="tooltip hidden">설명 텍스트</div>
+    </div>
+    </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/vector.js"></script>
+    <script src="js/canvas.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>

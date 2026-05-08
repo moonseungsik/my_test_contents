@@ -1,0 +1,1125 @@
+:root {
+    --bg-color: #f0f2f5;
+    --panel-bg: #ffffff;
+    --primary-color: #3b82f6;
+    --text-color: #1f2937;
+    --proton-color: #ef4444;
+    --proton-gradient: radial-gradient(circle at 30% 30%, #fca5a5, #ef4444);
+    --neutron-color: #9ca3af;
+    --neutron-gradient: radial-gradient(circle at 30% 30%, #e5e7eb, #9ca3af);
+    --electron-color: #3b82f6;
+    --electron-gradient: radial-gradient(circle at 30% 30%, #93c5fd, #3b82f6);
+    --orbit-color: rgba(0, 0, 0, 0.1);
+    --border-radius: 12px;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Noto Sans KR', sans-serif;
+    user-select: none;
+    /* Prevent text selection during drag */
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.app-container {
+    width: 100%;
+    height: 100%;
+    max-width: 1400px;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+}
+
+.main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 10px 20px 10px;
+}
+
+.btn {
+    padding: 8px 16px;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.2s;
+}
+
+.btn:hover {
+    background-color: #2563eb;
+}
+
+.main-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+}
+
+/* Main Grid Update */
+.left-panel-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    height: 100%;
+}
+
+/* Atom Display Area Update */
+.atom-display-area {
+    background-color: var(--panel-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    flex: 2;
+    /* Take more space */
+}
+
+/* Controls */
+.particle-controls-row {
+    display: flex;
+    justify-content: space-around;
+    padding: 15px;
+    background-color: #f9fafb;
+    border-top: 1px solid #e5e7eb;
+}
+
+.control-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.bucket {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: grab;
+    padding: 10px;
+    border-radius: 8px;
+    transition: background-color 0.2s;
+    min-width: 80px;
+}
+
+.btn-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    color: white;
+    font-weight: bold;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s, opacity 0.2s;
+}
+
+.btn-circle:active {
+    transform: scale(0.9);
+}
+
+.btn-minus {
+    background-color: #ef4444;
+}
+
+.btn-plus {
+    background-color: #22c55e;
+}
+
+/* Green for add */
+
+/* Specific button colors to match particles? Or unified? 
+   Let's use generic Red/Green for Remove/Add or match particle theme.
+*/
+.proton-group .btn-minus {
+    background-color: #ef4444;
+}
+
+.proton-group .btn-plus {
+    background-color: #ef4444;
+    filter: brightness(0.8);
+}
+
+.neutron-group .btn-minus {
+    background-color: #9ca3af;
+}
+
+.neutron-group .btn-plus {
+    background-color: #6b7280;
+}
+
+.electron-group .btn-minus {
+    background-color: #3b82f6;
+}
+
+.electron-group .btn-plus {
+    background-color: #2563eb;
+}
+
+/* Actually standard Red (Remove) Green (Add) is clearer UX */
+.btn-minus {
+    background-color: #ef4444 !important;
+}
+
+.btn-plus {
+    background-color: #22c55e !important;
+}
+
+
+/* Periodic Table Section */
+.periodic-table-section {
+    background: var(--panel-bg);
+    border-radius: var(--border-radius);
+    padding: 10px;
+    box-shadow: var(--shadow);
+    flex: 1;
+    overflow-x: auto;
+    overflow-y: auto;
+    /* Allow vertical scroll */
+    min-height: 300px;
+    max-height: 500px;
+    /* Limit height to allow scrolling within view */
+}
+
+.periodic-table-grid {
+    display: grid;
+    /* 18 columns standard */
+    grid-template-columns: repeat(18, 1fr);
+    gap: 2px;
+    width: 100%;
+    min-width: 1000px;
+    /* Ensure 18 cols have enough space, forcing scroll */
+    margin: 0 auto;
+}
+
+.pt-cell {
+    aspect-ratio: 1;
+    border: 1px solid #e5e7eb;
+    border-radius: 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    background: #f8fafc;
+    color: #64748b;
+    cursor: default;
+    position: relative;
+}
+
+.pt-cell.empty {
+    border: none;
+    background: transparent;
+}
+
+.pt-symbol {
+    font-weight: bold;
+    font-size: 0.8rem;
+}
+
+.pt-number {
+    font-size: 0.6rem;
+    position: absolute;
+    top: 1px;
+    left: 2px;
+}
+
+/* Active State */
+.pt-cell.active {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+    transform: scale(1.1);
+    z-index: 10;
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Element Categories Colors (Optional polish) */
+
+/* Scrollbar for table if small */
+.periodic-table-section::-webkit-scrollbar {
+    height: 6px;
+}
+
+.periodic-table-section::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 3px;
+}
+
+/* Previous styles for Atom Display need adjustment - removed old absolute layout? 
+   No, they were flex, so safe.
+*/
+
+
+.particle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    position: relative;
+    z-index: 50;
+}
+
+/* Particle Styles */
+.proton {
+    background: var(--proton-gradient);
+    border: 1px solid #dc2626;
+}
+
+.proton::after {
+    content: '+';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.neutron {
+    background: var(--neutron-gradient);
+    border: 1px solid #6b7280;
+}
+
+.electron {
+    width: 16px;
+    height: 16px;
+    background: var(--electron-gradient);
+    border: 1px solid #2563eb;
+}
+
+.electron::after {
+    content: '-';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -55%);
+    /* Slight adjustment for font alignment */
+    color: white;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+/* Dashboard Panel */
+.dashboard-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+}
+
+.panel-card {
+    background: var(--panel-bg);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+}
+
+.panel-card h2 {
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+    color: #4b5563;
+    border-bottom: 2px solid #f3f4f6;
+    padding-bottom: 8px;
+}
+
+/* Element Display */
+.element-display {
+    text-align: center;
+    padding: 10px 0;
+}
+
+.element-name {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+/* Symbol Box */
+.symbol-box {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Times New Roman', serif;
+    /* Standard physics/chem font feel */
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    padding: 20px;
+    border-radius: 8px;
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin: 0 auto;
+}
+
+.symbol-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-right: 5px;
+    font-size: 1.2rem;
+}
+
+.mass-number {
+    color: #ef4444;
+    /* Match proton/neutron sum hint if desired */
+    font-weight: bold;
+}
+
+.atomic-number {
+    color: #1f2937;
+    margin-top: 5px;
+}
+
+.symbol-main {
+    font-size: 4rem;
+    font-weight: bold;
+    line-height: 1;
+}
+
+.symbol-right {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+/* Stats */
+.stat-group {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.stat-value {
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+
+.charge-positive {
+    color: #ef4444;
+}
+
+.charge-negative {
+    color: #3b82f6;
+}
+
+.charge-neutral {
+    color: #9ca3af;
+}
+
+/* Status Indicators */
+.status-card {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    /* Align for multiline */
+    padding-bottom: 30px;
+    /* Space for tooltips */
+}
+
+.status-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.status-item {
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: #e5e7eb;
+    color: #6b7280;
+    white-space: nowrap;
+}
+
+.btn-help {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #9ca3af;
+    color: white;
+    border: none;
+    font-size: 0.8rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.btn-help:hover {
+    background: #6b7280;
+}
+
+/* Tooltip */
+.tooltip {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #374151;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    width: max-content;
+    max-width: 200px;
+    z-index: 100;
+    margin-top: 8px;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.2s;
+    pointer-events: none;
+    text-align: center;
+}
+
+.tooltip::after {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-bottom-color: #374151;
+}
+
+/* Active Tooltip */
+.status-group:hover .tooltip,
+.btn-help:focus+.tooltip,
+.btn-help:active+.tooltip {
+    opacity: 1;
+    visibility: visible;
+    top: 120%;
+    /* Slight offset */
+}
+
+/* Balance Scale */
+.balance-card {
+    padding: 15px;
+}
+
+.balance-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.balance-label {
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.9rem;
+}
+
+.scale-container {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.scale-bar-bg {
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #3b82f6 0%, #e5e7eb 45%, #e5e7eb 55%, #ef4444 100%);
+    position: relative;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.scale-marker {
+    width: 16px;
+    height: 16px;
+    background: white;
+    border: 2px solid #6b7280;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    /* Centered by default */
+    transition: left 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.scale-legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: #6b7280;
+}
+
+/* Hint Panel */
+.hint-card {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    color: #92400e;
+    /* Brownish Orange text */
+    padding: 15px;
+    /* Ensure padding matches other cards */
+}
+
+/* View Toggle */
+.view-toggle-container {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 4px;
+    border-radius: 8px;
+    display: flex;
+    gap: 4px;
+    z-index: 100;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.view-btn {
+    padding: 6px 12px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: #6b7280;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.view-btn:hover {
+    background: #f3f4f6;
+}
+
+.view-btn.active {
+    background: var(--primary-color);
+    color: white;
+}
+
+/* Electron Cloud */
+.electron-cloud-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+
+.electron-cloud {
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.6) 0%, rgba(59, 130, 246, 0.2) 50%, rgba(59, 130, 246, 0) 70%);
+    filter: blur(15px);
+    opacity: 0.8;
+    transform-origin: center;
+    animation: cloudPulse 4s infinite ease-in-out;
+}
+
+@keyframes cloudPulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.8;
+    }
+
+    50% {
+        transform: scale(1.05);
+        opacity: 0.6;
+    }
+}
+
+/* Modal System */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.modal-content {
+    background: white;
+    width: 90%;
+    max-width: 650px;
+    max-height: 85vh;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUp 0.3s ease-out;
+}
+
+.modal-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    color: #1e293b;
+}
+
+.btn-close-modal {
+    background: none;
+    border: none;
+    font-size: 1.8rem;
+    cursor: pointer;
+    color: #64748b;
+    line-height: 1;
+}
+
+.modal-body {
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.guide-section {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed #e2e8f0;
+}
+
+.guide-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.guide-section h3 {
+    margin-top: 0;
+    font-size: 1.1rem;
+    color: var(--primary-color);
+    margin-bottom: 10px;
+}
+
+.guide-section p {
+    margin-bottom: 8px;
+    color: #334155;
+}
+
+.guide-section ul {
+    padding-left: 20px;
+    margin: 0;
+    color: #475569;
+}
+
+.guide-section li {
+    margin-bottom: 5px;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Tabs System */
+.tabs-header {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 10px;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    font-weight: 600;
+    color: #9ca3af;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.tab-btn:hover {
+    color: #4b5563;
+}
+
+.tab-btn.active {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+    animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Mission List */
+.panel-card.mission-list-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.card-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.panel-card.mission-list-card h3 {
+    margin: 0;
+    font-size: 1rem;
+    /* Cleaned up prev styles */
+}
+
+.btn-icon {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    padding: 5px;
+    border-radius: 50%;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.btn-icon:hover {
+    background: #e2e8f0;
+    transform: rotate(180deg);
+}
+
+.mission-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.mission-item {
+    padding: 15px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s;
+}
+
+.mission-item:last-child {
+    border-bottom: none;
+}
+
+.mission-item:hover {
+    background: #f8fafc;
+}
+
+.mission-item.active {
+    background: #eff6ff;
+    border-left: 4px solid var(--primary-color);
+}
+
+.mission-item.completed .mission-title {
+    text-decoration: line-through;
+    color: #9ca3af;
+}
+
+.mission-check {
+    font-size: 1.2rem;
+    color: #22c55e;
+    display: none;
+}
+
+.mission-item.completed .mission-check {
+    display: block;
+}
+
+/* Active Mission Panel */
+.active-mission-card {
+    border: 2px solid var(--primary-color);
+    background: #f0f9ff;
+}
+
+.mission-header h3 {
+    margin: 0 0 10px 0;
+    color: #1e40af;
+    font-size: 1rem;
+}
+
+.mission-desc {
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 15px;
+}
+
+.btn-action.check-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
+    transition: transform 0.1s, box-shadow 0.2s;
+}
+
+.btn-action.check-btn:active {
+    transform: scale(0.98);
+    box-shadow: none;
+}
+
+/* Feedback Area */
+.mission-feedback {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    animation: slideDown 0.3s;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.mission-feedback.error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+
+.mission-feedback.success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+
+/* Cleanup: Remove old challenge card styles or keep for ref? Keeping for now logic cleanup later */
+
+/* Challenge Card */
+.challenge-card {
+    background: #f0fdf4;
+    /* Light Green */
+    border: 1px solid #bbf7d0;
+}
+
+.challenge-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.challenge-title {
+    font-weight: 700;
+    color: #166534;
+}
+
+.challenge-body {
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+    color: #15803d;
+}
+
+.challenge-status {
+    font-weight: 600;
+    color: #ca8a04;
+    /* Progress Yellow */
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+}
+
+.challenge-status.success {
+    color: #16a34a;
+    /* Success Green */
+}
+
+.btn-refresh {
+    background: white;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+}
+
+.btn-refresh:hover {
+    background: #dcfce7;
+}
+
+/* Hint content */
+.hint-content {
+    font-size: 0.95rem;
+}
+
+/* Dynamic Particles in Nucleus */
+.nucleus-particle {
+    position: absolute;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Orbit Styles */
+.orbit-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border: 2px dashed var(--orbit-color);
+    border-radius: 50%;
+    z-index: 5;
+}
+
+.electron-on-orbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transition: all 0.5s ease-out;
+    z-index: 6;
+}
+
+/* Animation for electrons */
+@keyframes spin {
+    from {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+
+    to {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}
+
+/* Drag Ghost */
+.particle-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    top: 0;
+    left: 0;
+    display: none;
+}
+
+/* Quiz UI */
+.quiz-card {
+    text-align: center;
+    padding: 20px;
+}
+
+.quiz-stat-display {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin: 20px 0;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+.q-box {
+    background: #f1f5f9;
+    padding: 10px 15px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.q-label {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+
+.q-value {
+    font-size: 1.5rem;
+    color: #0f172a;
+}
+
+.quiz-input {
+    width: 80px;
+    padding: 8px;
+    font-size: 1.2rem;
+    text-align: center;
+    border: 2px solid #e2e8f0;
+    border-radius: 6px;
+    margin-right: 8px;
+}
+
+.quiz-feedback {
+    margin-top: 15px;
+    padding: 10px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.quiz-feedback.correct {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.quiz-feedback.wrong {
+    background: #fee2e2;
+    color: #991b1b;
+}

@@ -1,0 +1,51 @@
+/* Existing Styles... */
+
+/* New Assignment Styles */
+.tab-btn.special {
+    color: #fcd34d;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.quest-card {
+    background: rgba(30, 41, 59, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+    transition: transform 0.2s;
+}
+
+.quest-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-color);
+}
+
+.quest-card h3 {
+    color: var(--accent-color);
+    margin-bottom: var(--spacing-sm);
+    font-size: 1.2rem;
+}
+
+.quest-card p {
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-md);
+}
+
+.quest-card .hint {
+    background: rgba(56, 189, 248, 0.1);
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: #7dd3fc;
+}
+
+.checklist {
+    list-style: none;
+    padding-left: 0;
+}
+
+.checklist li {
+    margin-bottom: 8px;
+    font-family: monospace;
+    color: var(--text-primary);
+}

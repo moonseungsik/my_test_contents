@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>유성우 방사점 찾기 시뮬레이션 (Meteor Radiant Finder)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;700&family=Noto+Sans+KR:wght@300;400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="star-bg"></div>
+    <div class="container">
+        <header>
+            <h1>Meteor Radiant Finder</h1>
+            <p>유성우 사진을 업로드하고 유성의 궤적을 그려 방사점을 찾아보세요.</p>
+        </header>
+
+        <main>
+            <div class="app-interface">
+                <div class="canvas-container" id="canvasContainer">
+                    <div class="placeholder-text" id="placeholderText">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                        <p>사진 파일을 이곳에 드래그하거나<br>아래 버튼으로 업로드하세요</p>
+                    </div>
+                    <canvas id="mainCanvas"></canvas>
+                </div>
+
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <label for="imageUpload" class="btn btn-primary">
+                            <span class="icon">📁</span> 사진 업로드
+                        </label>
+                        <input type="file" id="imageUpload" accept="image/*" hidden>
+                    </div>
+
+                    <div class="control-group">
+                        <button id="findRadiantBtn" class="btn btn-accent" disabled>
+                            <span class="icon">☄️</span> 방사점 찾기
+                        </button>
+                        <button id="clearLinesBtn" class="btn btn-secondary" disabled>
+                            <span class="icon">↺</span> 다시 그리기
+                        </button>
+                        <button id="saveResultBtn" class="btn btn-primary" disabled>
+                            <span class="icon">💾</span> 결과 저장
+                        </button>
+                    </div>
+
+                    <div class="status-panel">
+                        <h3>분석 결과</h3>
+                        <div id="analysisResult" class="analysis-content hidden">
+                            <p><strong>유성 개수:</strong> <span id="meteorCount">0</span>개</p>
+                            <p><strong>방사점 좌표:</strong> <span id="radiantCoords">-</span></p>
+                        </div>
+                        <div id="analysisPlaceholder">
+                            <p>방사점을 찾으면 이곳에 좌표 정보가 표시됩니다.</p>
+                        </div>
+                    </div>
+
+                    <div class="status-panel">
+                        <h3>사용 방법</h3>
+                        <ol class="instruction-list">
+                            <li>유성우 사진을 업로드합니다.</li>
+                            <li>사진 속 유성을 따라 마우스로 선을 긋습니다. (3개 이상 권장)</li>
+                            <li>'방사점 찾기' 버튼을 눌러 계산된 방사점을 확인합니다.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <section class="educational-content">
+                <h2>💡 방사점(Radiant)이란?</h2>
+                <div class="content-card">
+                    <p>
+                        유성우가 떨어질 때, 모든 유성들은 하늘의 한 점에서 뻗어 나오는 것처럼 보입니다. 이 점을 <strong>방사점</strong>이라고 합니다.
+                        실제로 유성들은 평행하게 지구로 들어오지만, 원근감 때문에 한 점에서 출발하는 것처럼 보이는 착시 현상입니다.
+                        (긴 기차길이 먼 곳에서 한 점으로 모이는 것과 같은 원리입니다.)
+                    </p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>© 2025 AstroCamp Space Simulation Project</p>
+        </footer>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>까치와 까마귀 다리 놓기 (Magpie Bridge)</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="game-container">
+        <!-- Start Screen -->
+        <div class="start-screen" id="startScreen">
+            <div class="rule-card">
+                <h1 class="rule-title">어떻게 하나요?</h1>
+                <div class="rule-list">
+                    <div class="rule-item">
+                        <div class="rule-icon">🤫</div>
+                        <div class="rule-desc"><strong>까마귀는 싸워요!</strong><br>까치로 떼어놓으세요.</div>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-icon">⚖️</div>
+                        <div class="rule-desc"><strong>균형을 맞춰요!</strong><br>양쪽을 번갈아 놓아요.</div>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-icon">⏳</div>
+                        <div class="rule-desc"><strong>까마귀는 급해요!</strong><br>오래 두면 날아가요.</div>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-icon">☀️</div>
+                        <div class="rule-desc"><strong>1분 타임어택!</strong><br>해가 지기 전에 완성!</div>
+                    </div>
+                </div>
+                <button class="start-btn" onclick="startGame()">게임 시작!</button>
+            </div>
+        </div>
+
+        <!-- Pause Button -->
+        <button id="pauseBtn" class="pause-btn">❚❚ 일시정지</button>
+
+        <div class="sky">
+            <!-- Sun Timer -->
+            <div class="sun-timer-container">
+                <div class="sun" id="sun">☀️</div>
+            </div>
+
+            <div class="milky-way" id="milkyWay">
+                <!-- Stars can be CSS loop or SVG bg -->
+                <div class="bridge-container" id="bridgeContainer"></div>
+            </div>
+
+            <div class="character-zone left">
+                <div class="speech-bubble" id="gyunwuText">직녀야 보고싶어...</div>
+                <div class="character" id="gyunwu">
+                    <img src="assets/gyunwu_3d.png" alt="Gyunwu" class="char-img">
+                    <div class="char-name">견우</div>
+                </div>
+            </div>
+
+            <div class="character-zone right">
+                <div class="speech-bubble" id="jiknyeoText">조금만 기다려요!</div>
+                <div class="character" id="jiknyeo">
+                    <img src="assets/jiknyeo_3d.png" alt="Jiknyeo" class="char-img">
+                    <div class="char-name">직녀</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bird-pool" id="birdPool">
+            <p class="instruction">까마귀와 까치를 드래그해보세요!</p>
+            <div class="birds" id="birdsContainer">
+                <!-- Birds will be generated here -->
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="victoryOverlay">
+        <div class="message">
+            <h1>오작교 완성!</h1>
+            <p>견우와 직녀가 만났어요 ❤️</p>
+            <button onclick="location.reload()">다시 하기</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

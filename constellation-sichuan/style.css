@@ -1,0 +1,150 @@
+:root {
+    --bg-color: #0a0a1a;
+    --text-color: #ffffff;
+    --accent-color: #ffd700;
+    --tile-size: 60px;
+    --tile-gap: 5px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-image: radial-gradient(circle at center, #1a1a3a 0%, #000000 100%);
+}
+
+#app {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+.screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.3s ease;
+}
+
+.hidden {
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.active {
+    opacity: 1;
+    pointer-events: all;
+    z-index: 10;
+}
+
+.title {
+    font-size: 4rem;
+    margin-bottom: 2rem;
+    transform: scale(1.05);
+}
+
+.game-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.8);
+}
+
+.game-info {
+    display: flex;
+    gap: 2rem;
+    font-size: 1.5rem;
+}
+
+#game-board-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+#game-board {
+    display: grid;
+    grid-template-columns: repeat(8, var(--tile-size));
+    grid-template-rows: repeat(4, var(--tile-size));
+    gap: var(--tile-gap);
+    position: relative;
+}
+
+.tile {
+    width: var(--tile-size);
+    height: var(--tile-size);
+    background-color: #222;
+    border: 2px solid #444;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.1s, border-color 0.1s;
+    overflow: hidden;
+    /* Clip content to border radius */
+}
+
+.tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Ensure it fills the box */
+    pointer-events: none;
+}
+
+.tile:hover {
+    border-color: #888;
+    transform: scale(1.05);
+}
+
+.tile.selected {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 10px var(--accent-color);
+    background-color: #333;
+}
+
+.tile.matched {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Connection Line */
+.connection-line {
+    position: absolute;
+    background-color: var(--accent-color);
+    z-index: 100;
+    pointer-events: none;
+    box-shadow: 0 0 5px var(--accent-color);
+}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rocket Rally-X</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="game-container">
+        <div id="ui-layer">
+            <div id="score-board">SCORE: <span id="score">0</span></div>
+            <div id="high-score-board">HI-SCORE: <span id="high-score">20000</span></div>
+        </div>
+        <canvas id="game-canvas"></canvas>
+        <div id="sidebar">
+            <div id="radar-container">
+                <canvas id="radar-canvas"></canvas>
+            </div>
+            <div id="fuel-container">
+                <div id="fuel-label">FUEL</div>
+                <div id="fuel-bar-bg">
+                    <div id="fuel-bar"></div>
+                </div>
+            </div>
+            <div id="lives-container">
+                <!-- Lives icons will be injected here -->
+            </div>
+            <div id="controls-hint">
+                <p>ARROWS to Move</p>
+                <p>SPACE for Smoke</p>
+            </div>
+        </div>
+        <div id="game-overlay">
+            <h1 id="overlay-title">ROCKET RALLY-X</h1>
+            <p id="overlay-subtitle">PRESS ANY KEY TO START</p>
+        </div>
+    </div>
+    <script src="game.js"></script>
+</body>
+
+</html>

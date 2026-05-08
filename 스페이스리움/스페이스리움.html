@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우주 정거장 키우기</title>
+    <style>
+        :root {
+            --primary-color: #00f3ff;
+            --secondary-color: #bc13fe;
+            --bg-color: #050510;
+            --panel-bg: rgba(10, 15, 30, 0.85);
+            --text-color: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Background Canvas */
+        #space-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* UI Overlay */
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+            /* Let clicks pass through to the station */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Header / Score */
+        header {
+            text-align: center;
+            padding: 20px;
+            text-shadow: 0 0 10px var(--primary-color);
+            pointer-events: auto;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+        }
+
+        #energy-display {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 0;
+            z-index: 100;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+        }
+
+        #rate-display {
+            position: fixed;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.2rem;
+            color: #aaa;
+            z-index: 100;
+        }
+
+        /* Central Station (Clickable) */
+        #station-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: transform 0.1s;
+        }
+
+        #station-container:active {
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+
+        .core-module {
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, #fff, var(--primary-color), #005577);
+            border-radius: 50%;
+            box-shadow: 0 0 30px var(--primary-color), 0 0 60px var(--primary-color);
+            position: relative;
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        .ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .ring-1 {
+            width: 220px;
+            height: 220px;
+            border-color: var(--secondary-color);
+            animation: spin 10s linear infinite;
+        }
+
+        .ring-2 {
+            width: 300px;
+            height: 300px;
+            border-style: dashed;
+            animation: spin-reverse 15s linear infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 30px var(--primary-color), 0 0 60px var(--primary-color);
+            }
+
+            50% {
+                box-shadow: 0 0 50px var(--primary-color), 0 0 80px var(--primary-color);
+            }
+        }
+
+        @keyframes spin {
+            100% {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        @keyframes spin-reverse {
+            100% {
+                transform: translate(-50%, -50%) rotate(-360deg);
+            }
+        }
+
+        /* Bottom Menu */
+        #controls {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 800px;
+            background: var(--panel-bg);
+            border-top: 2px solid var(--primary-color);
+            padding: 10px;
+            margin: 0;
+            pointer-events: auto;
+            max-height: 30vh;
+            overflow-y: auto;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+            backdrop-filter: blur(5px);
+            z-index: 20;
+        }
+
+        #reset-btn {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid #ff4444;
+            color: #ff4444;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            pointer-events: auto;
+            transition: all 0.2s;
+        }
+
+        #reset-btn:hover {
+            background: rgba(255, 0, 0, 0.5);
+            color: white;
+        }
+
+        .tab-buttons {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 10px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active,
+        .tab-btn:hover {
+            background: var(--primary-color);
+            color: #000;
+            box-shadow: 0 0 10px var(--primary-color);
+        }
+
+        .item-list {
+            display: none;
+        }
+
+        .item-list.active {
+            display: block;
+        }
+
+        .upgrade-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            margin-bottom: 8px;
+            padding: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #555;
+            transition: background 0.2s;
+        }
+
+        .upgrade-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .upgrade-item.affordable {
+            border-left-color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .item-info h3 {
+            margin: 0 0 5px 0;
+            font-size: 1rem;
+        }
+
+        .item-info p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: #ccc;
+        }
+
+        .item-cost {
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+
+        /* Floating Text */
+        .floating-text {
+            position: absolute;
+            color: #fff;
+            font-weight: bold;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+            text-shadow: 0 0 5px var(--primary-color);
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-50px) scale(1.5);
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        /* Right Side Shop */
+        #side-shop {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 20;
+            pointer-events: auto;
+        }
+
+        .side-item {
+            width: 120px;
+            background: rgba(10, 15, 30, 0.9);
+            border: 2px solid #444;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            transition: all 0.2s;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .side-item:hover {
+            transform: scale(1.05);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 15px var(--primary-color);
+        }
+
+        .side-item.affordable {
+            border-color: var(--secondary-color);
+        }
+
+        .side-item img {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 5px;
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.5));
+        }
+
+        .side-item h4 {
+            margin: 5px 0;
+            font-size: 0.9rem;
+            color: #fff;
+        }
+
+        .side-item .price {
+            font-size: 0.8rem;
+            color: var(--secondary-color);
+            font-weight: bold;
+        }
+
+        .side-item .count {
+            font-size: 0.8rem;
+            color: #aaa;
+            margin-top: 2px;
+        }
+
+        /* Quiz Modal */
+        #quiz-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            pointer-events: auto;
+        }
+
+        #quiz-content {
+            background: var(--panel-bg);
+            border: 2px solid var(--primary-color);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 0 20px var(--primary-color);
+        }
+
+        #quiz-question {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .quiz-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--primary-color);
+            color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        .quiz-btn:hover {
+            background: var(--primary-color);
+            color: #000;
+        }
+
+        /* Disaster Warning */
+        #warning-overlay {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 0, 0, 0.8);
+            color: white;
+            padding: 20px;
+            border: 2px solid #ff0000;
+            border-radius: 10px;
+            text-align: center;
+            z-index: 200;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 0 50px red;
+            width: 80%;
+            max-width: 600px;
+        }
+
+        @keyframes redFlash {
+
+            0%,
+            100% {
+                background-color: rgba(255, 0, 0, 0);
+            }
+
+            50% {
+                background-color: rgba(255, 0, 0, 0.5);
+            }
+        }
+
+        .flash-screen {
+            animation: redFlash 0.5s ease-in-out 3;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 199;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="game-container">
+        <canvas id="space-canvas"></canvas>
+        <div id="energy-display">0</div>
+        <div id="rate-display">0 에너지 / 초</div>
+        <div id="station-container">
+            <div class="core-module">
+                <div class="ring ring-1"></div>
+                <div class="ring ring-2"></div>
+            </div>
+        </div>
+
+        <div id="controls">
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="switchTab('modules')">모듈</button>
+                <button class="tab-btn" onclick="switchTab('fleet')">함대</button>
+            </div>
+            <div id="modules-list" class="item-list active"></div>
+            <div id="fleet-list" class="item-list"></div>
+        </div>
+
+        <button id="reset-btn" onclick="resetGame()">게임 초기화</button>
+
+        <div id="side-shop"></div>
+
+        <!-- Quiz Modal -->
+        <div id="quiz-modal">
+            <div id="quiz-content">
+                <h2 style="color: var(--primary-color); margin-top: 0;">퀴즈 타임!</h2>
+                <p id="quiz-question">질문이 여기에 표시됩니다.</p>
+                <div class="quiz-options" id="quiz-options">
+                    <!-- Options generated by JS -->
+                </div>
+                <button onclick="closeQuiz()"
+                    style="margin-top: 20px; background: transparent; border: none; color: #888; cursor: pointer;">닫기</button>
+            </div>
+        </div>
+
+        <!-- Disaster Warning Overlay -->
+        <div id="warning-overlay">경고 메세지</div>
+
+    </div>
+
+    <script>
+        // Game State
+        const game = {
+            energy: 0,
+            totalEnergy: 0,
+            clickPower: 1,
+            autoRate: 0,
+            lastTick: Date.now(),
+            asteroidTimer: 0,
+            radiationTimer: 0,
+            modules: [{
+                id: 'solar', name: '태양광 패널', baseCost: 15, baseRate: 0.5, costFactor: 1.15, count: 0, desc: '기본적인 에너지 수집 장치.'
+            }, {
+                id: 'reactor', name: '핵융합 반응로', baseCost: 100, baseRate: 5, costFactor: 1.15, count: 0, desc: '고급 전력 생산 시설.'
+            }, {
+                id: 'lab', name: '연구소', baseCost: 1000, baseRate: 15, costFactor: 1.2, count: 0, desc: '에너지 효율 최적화.'
+            }, {
+                id: 'dock', name: '우주 선착장', baseCost: 5000, baseRate: 60, costFactor: 1.25, count: 0, desc: '무역선 도킹 지원.'
+            }, {
+                id: 'quantum', name: '양자 컴퓨터', baseCost: 50000, baseRate: 250, costFactor: 1.3, count: 0, desc: '초고속 연산 처리.'
+            }, {
+                id: 'gravity', name: '중력 발생기', baseCost: 1000000, baseRate: 1200, costFactor: 1.35, count: 0, desc: '공간 왜곡 에너지 추출.'
+            }, {
+                id: 'time', name: '시간 제어 장치', baseCost: 50000000, baseRate: 8000, costFactor: 1.4, count: 0, desc: '시간의 흐름을 에너지로 변환.'
+            }],
+            fleet: [{
+                id: 'drone', name: '채굴 드론', baseCost: 50, basePower: 1, count: 0, desc: '클릭 당 +1'
+            }, {
+                id: 'scout', name: '정찰선', baseCost: 300, basePower: 5, count: 0, desc: '클릭 당 +5'
+            }, {
+                id: 'fighter', name: '전투기', baseCost: 1500, basePower: 20, count: 0, desc: '클릭 당 +20'
+            }, {
+                id: 'cruiser', name: '순양함', baseCost: 8000, basePower: 100, count: 0, desc: '클릭 당 +100'
+            }, {
+                id: 'mothership', name: '모선', baseCost: 50000, basePower: 500, count: 0, desc: '클릭 당 +500'
+            }],
+            items: [{
+                id: 'asteroidshield', name: '소행성 방어막', baseCost: 1000000, count: 0, desc: '소행성 충돌 방지', image: 'asteroidshield'
+            }, {
+                id: 'radioshield', name: '방사능 차폐막', baseCost: 5000000, count: 0, desc: '우주 방사능 보호', image: 'radioshield'
+            }]
+        };
+
+        // Quiz Data
+        const quizData = [{
+            q: "태양계에서 가장 큰 행성은?", options: ["지구", "화성", "목성", "토성"], a: 2
+        }, {
+            q: "지구의 위성은?", options: ["달", "타이탄", "유로파", "가니메데"], a: 0
+        }, {
+            q: "태양계의 중심에 있는 별은?", options: ["지구", "태양", "달", "북극성"], a: 1
+        }, {
+            q: "붉은 행성이라고 불리는 곳은?", options: ["수성", "금성", "화성", "목성"], a: 2
+        }, {
+            q: "인류가 처음 착륙한 천체는?", options: ["화성", "금성", "달", "목성"], a: 2
+        }];
+        let currentQuizCallback = null;
+
+        // DOM Elements
+        const energyEl = document.getElementById('energy-display');
+        const rateEl = document.getElementById('rate-display');
+        const modulesList = document.getElementById('modules-list');
+        const fleetList = document.getElementById('fleet-list');
+        const sideShop = document.getElementById('side-shop');
+        const stationContainer = document.getElementById('station-container');
+
+        // Initialization
+        function init() {
+            loadGame(); // Load before rendering
+            loadImages(); // Load images
+            renderShop();
+            renderSideShop();
+            requestAnimationFrame(gameLoop);
+            initBackground();
+            initInputHandlers();
+        }
+
+        // Input Handlers
+        let autoClickInterval = null;
+        let isHolding = false;
+
+        function initInputHandlers() {
+            // Mouse Hold
+            stationContainer.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return; // Only left click
+                isHolding = true;
+                manualClick(e.clientX, e.clientY); // Immediate click
+
+                if (autoClickInterval) clearInterval(autoClickInterval);
+
+                autoClickInterval = setInterval(() => {
+                    if (isHolding) {
+                        manualClick(e.clientX, e.clientY);
+                    }
+                }, 100);
+            });
+
+            const stopHold = () => {
+                isHolding = false;
+                if (autoClickInterval) {
+                    clearInterval(autoClickInterval);
+                    autoClickInterval = null;
+                }
+            };
+
+            stationContainer.addEventListener('mouseup', stopHold);
+            stationContainer.addEventListener('mouseleave', stopHold);
+
+            // Spacebar
+            document.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && !e.repeat) {
+                    e.preventDefault(); // Prevent scrolling
+                    // Get center of station for visual effect
+                    const rect = stationContainer.getBoundingClientRect();
+                    const centerX = rect.left + rect.width / 2;
+                    const centerY = rect.top + rect.height / 2;
+
+                    manualClick(centerX, centerY);
+
+                    // Add a visual press effect to the station
+                    stationContainer.style.transform = 'translate(-50%, -50%) scale(0.95)';
+                    setTimeout(() => {
+                        stationContainer.style.transform = 'translate(-50%, -50%)';
+                    }, 100);
+                }
+            });
+        }
+
+        // Core Mechanics
+        function manualClick(x, y) {
+            addEnergy(game.clickPower);
+            spawnFloatingText(x, y, `+${formatNumber(game.clickPower)}`);
+            createPulseEffect(x, y);
+        }
+
+        function addEnergy(amount) {
+            game.energy += amount;
+            game.totalEnergy += amount;
+            updateDisplay();
+            checkAffordability();
+            checkSideAffordability();
+        }
+
+        function updateDisplay() {
+            energyEl.textContent = formatNumber(Math.floor(game.energy));
+            rateEl.textContent = `${formatNumber(game.autoRate.toFixed(1))} 에너지 / 초`;
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(2) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'k';
+            return num;
+        }
+
+        // Shop System
+        function renderShop() {
+            // Modules
+            modulesList.innerHTML = '';
+            game.modules.forEach((item, index) => {
+                const cost = Math.floor(item.baseCost * Math.pow(item.costFactor, item.count));
+                const div = document.createElement('div');
+                div.className = 'upgrade-item';
+                div.id = `mod-${index}`;
+                div.onclick = () => buyModule(index);
+
+                div.innerHTML = `
+                    <div class="item-info">
+                        <h3>${item.name} <span style="font-size:0.8em; color:#888;">(Lv ${item.count})</span></h3>
+                        <p>${item.desc} (+${item.baseRate}/초)</p>
+                    </div>
+                    <div class="item-cost">${formatNumber(cost)} E</div>
+                `;
+                modulesList.appendChild(div);
+            });
+
+            // Fleet
+            fleetList.innerHTML = '';
+            game.fleet.forEach((item, index) => {
+                const cost = Math.floor(item.baseCost * Math.pow(1.2, item.count));
+                const div = document.createElement('div');
+                div.className = 'upgrade-item';
+                div.id = `fleet-${index}`;
+                div.onclick = () => buyFleet(index);
+
+                div.innerHTML = `
+                    <div class="item-info">
+                        <h3>${item.name} <span style="font-size:0.8em; color:#888;">(수량 ${item.count})</span></h3>
+                        <p>${item.desc}</p>
+                    </div>
+                    <div class="item-cost">${formatNumber(cost)} E</div>
+                `;
+                fleetList.appendChild(div);
+            });
+        }
+
+        function renderSideShop() {
+            sideShop.innerHTML = '';
+            game.items.forEach((item, index) => {
+                // Price increases by 2x each purchase for these special items
+                const cost = Math.floor(item.baseCost * Math.pow(2, item.count));
+                const div = document.createElement('div');
+                div.className = 'side-item';
+                div.id = `side-${index}`;
+                div.onclick = () => buyItem(index);
+
+                // Check affordability for styling
+                if (game.energy >= cost) div.classList.add('affordable');
+
+                div.innerHTML = `
+                    <img src="assets/${item.image}.svg" alt="${item.name}">
+                    <h4>${item.name}</h4>
+                    <div class="price">${formatNumber(cost)} E</div>
+                    <div class="count">보유: ${item.count}</div>
+                `;
+                sideShop.appendChild(div);
+            });
+        }
+
+        function buyModule(index) {
+            const item = game.modules[index];
+            const cost = Math.floor(item.baseCost * Math.pow(item.costFactor, item.count));
+
+            if (game.energy >= cost) {
+                game.energy -= cost;
+                item.count++;
+                game.autoRate += item.baseRate;
+                renderShop();
+                updateDisplay();
+
+                if (item.count === 1) {
+                    spawnObject('module', item.id); // Spawn only on first purchase
+                } else {
+                    // Visual feedback for upgrade
+                    const obj = objects.find(o => o.subtype === item.id);
+                    if (obj) {
+                        obj.flash = 1.0;
+                        spawnFloatingText(obj.x, obj.y, "UPGRADE!");
+                    }
+                }
+                saveGame();
+            } else {
+                // Not enough energy
+            }
+        }
+
+        function buyFleet(index) {
+            const item = game.fleet[index];
+            const cost = Math.floor(item.baseCost * Math.pow(1.2, item.count));
+
+            if (game.energy >= cost) {
+                game.energy -= cost;
+                item.count++;
+                game.clickPower += item.basePower;
+                renderShop();
+                updateDisplay();
+
+                // Spawn at level 1, and then every 10 levels (10, 20, 30...)
+                if (item.count === 1 || item.count % 10 === 0) {
+                    spawnObject('ship', item.id);
+                }
+
+                saveGame();
+            } else {
+                // Not enough energy
+            }
+        }
+
+        function buyItem(index) {
+            const item = game.items[index];
+            const cost = Math.floor(item.baseCost * Math.pow(2, item.count));
+
+            if (game.energy >= cost) {
+                game.energy -= cost;
+                item.count++;
+                // No specific effect defined yet, just collection for now
+                spawnFloatingText(window.innerWidth - 100, window.innerHeight / 2, "PURCHASED!");
+                renderSideShop();
+                updateDisplay();
+                saveGame();
+            } else {
+                // Not enough energy - Trigger Quiz
+                if (confirm("에너지가 부족합니다. 퀴즈를 풀어 아이템을 획득하시겠습니까?")) {
+                    startQuiz(() => {
+                        item.count++;
+                        renderSideShop();
+                        updateDisplay();
+                        saveGame();
+                        spawnFloatingText(window.innerWidth - 100, window.innerHeight / 2, "QUIZ REWARD!");
+                    });
+                }
+            }
+        }
+
+        // Quiz Logic
+        function startQuiz(callback) {
+            currentQuizCallback = callback;
+            const modal = document.getElementById('quiz-modal');
+            const qText = document.getElementById('quiz-question');
+            const qOptions = document.getElementById('quiz-options');
+
+            // Pick random question
+            const qIndex = Math.floor(Math.random() * quizData.length);
+            const q = quizData[qIndex];
+
+            qText.textContent = q.q;
+            qOptions.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-btn';
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(qIndex, idx);
+                qOptions.appendChild(btn);
+            });
+
+            modal.style.display = 'flex';
+        }
+
+        function checkAnswer(qIndex, selectedIdx) {
+            const q = quizData[qIndex];
+
+            if (selectedIdx === q.a) {
+                alert("정답입니다! 아이템을 획득했습니다.");
+                if (currentQuizCallback) currentQuizCallback();
+                closeQuiz();
+            } else {
+                alert("오답입니다. 아쉽네요!");
+                closeQuiz();
+            }
+        }
+
+        function closeQuiz() {
+            document.getElementById('quiz-modal').style.display = 'none';
+            currentQuizCallback = null;
+        }
+
+        function checkAffordability() {
+            // Simple visual toggle for affordability
+            game.modules.forEach((item, index) => {
+                const cost = Math.floor(item.baseCost * Math.pow(item.costFactor, item.count));
+                const el = document.getElementById(`mod-${index}`);
+                if (el) {
+                    if (game.energy >= cost) el.classList.add('affordable');
+                    else el.classList.remove('affordable');
+                }
+            });
+
+            game.fleet.forEach((item, index) => {
+                const cost = Math.floor(item.baseCost * Math.pow(1.2, item.count));
+                const el = document.getElementById(`fleet-${index}`);
+                if (el) {
+                    if (game.energy >= cost) el.classList.add('affordable');
+                    else el.classList.remove('affordable');
+                }
+            });
+        }
+
+        function checkSideAffordability() {
+            game.items.forEach((item, index) => {
+                const cost = Math.floor(item.baseCost * Math.pow(2, item.count));
+                const el = document.getElementById(`side-${index}`);
+                if (el) {
+                    if (game.energy >= cost) el.classList.add('affordable');
+                    else el.classList.remove('affordable');
+                }
+            });
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.item-list').forEach(l => l.classList.remove('active'));
+
+            if (tabName === 'modules') {
+                document.querySelector('button[onclick="switchTab(\'modules\')"]').classList.add('active');
+                document.getElementById('modules-list').classList.add('active');
+            } else {
+                document.querySelector('button[onclick="switchTab(\'fleet\')"]').classList.add('active');
+                document.getElementById('fleet-list').classList.add('active');
+            }
+        }
+
+        // Visual Effects
+        function spawnFloatingText(x, y, text) {
+            const el = document.createElement('div');
+            el.className = 'floating-text';
+            el.textContent = text;
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1000);
+        }
+
+        function createPulseEffect(x, y) {
+            // Could add canvas ripple here, but CSS animation on station handles the main feel
+        }
+
+        // Canvas Background & Objects
+        const canvas = document.getElementById('space-canvas');
+        const ctx = canvas.getContext('2d');
+        let objects = [];
+        let stars = [];
+        const assets = {};
+
+        function loadImages() {
+            const imageNames = ['solar', 'reactor', 'lab', 'dock', 'quantum', 'gravity', 'time', 'drone', 'scout', 'fighter', 'cruiser', 'mothership'];
+            // Load PNGs
+            imageNames.forEach(name => {
+                const img = new Image();
+                img.src = `assets/${name}.png`;
+                assets[name] = img;
+            });
+
+            // Load SVGs
+            ['asteroidshield', 'radioshield'].forEach(name => {
+                const img = new Image();
+                img.src = `assets/${name}.svg`;
+                assets[name] = img;
+            });
+        }
+
+        function initBackground() {
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            // Create Stars
+            for (let i = 0; i < 200; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2,
+                    speed: Math.random() * 0.5
+                });
+            }
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function spawnObject(type, subtype) {
+            // Random position around the center
+            const angle = Math.random() * Math.PI * 2;
+
+            // Calculate safe distance based on screen size
+            // Tighter orbit: 200px to 350px from center
+            const minRadius = 200;
+            const maxRadius = 350;
+            const dist = minRadius + Math.random() * (maxRadius - minRadius);
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            let tx = centerX + Math.cos(angle) * dist;
+            let ty = centerY + Math.sin(angle) * dist;
+
+            // Restrict Y to avoid bottom panel (approx last 30% of screen)
+            // If ty is too low (high Y value), flip it or clamp it
+            const safeBottom = canvas.height * 0.7;
+            if (ty > safeBottom) {
+                ty = centerY - Math.abs(ty - centerY); // Flip to top half relative to center
+            }
+
+            objects.push({
+                type: type,
+                subtype: subtype,
+                x: centerX, // Start at center
+                y: centerY,
+                tx: tx,
+                ty: ty,
+                speed: 2 + Math.random() * 2,
+                angle: 0,
+                size: type === 'module' ? 10 : 5,
+                state: 'moving',
+                flash: 0
+            });
+        }
+
+        function drawBackground() {
+            ctx.fillStyle = '#050510';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Stars
+            ctx.fillStyle = '#ffffff';
+            stars.forEach(star => {
+                ctx.globalAlpha = Math.random() * 0.5 + 0.5;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+                star.y -= star.speed;
+                if (star.y < 0) star.y = canvas.height;
+            });
+            ctx.globalAlpha = 1;
+
+            // Draw Objects
+            objects.forEach((obj, i) => {
+                // Movement Logic
+                if (obj.state === 'moving') {
+                    const dx = obj.tx - obj.x;
+                    const dy = obj.ty - obj.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < obj.speed) {
+                        obj.x = obj.tx;
+                        obj.y = obj.ty;
+                        obj.state = 'idle';
+                    } else {
+                        obj.x += (dx / dist) * obj.speed;
+                        obj.y += (dy / dist) * obj.speed;
+                    }
+                } else {
+                    // Idle floating
+                    obj.y += Math.sin(Date.now() / 1000 + i) * 0.2;
+                }
+
+                obj.angle += 0.05;
+
+                ctx.save();
+                ctx.translate(obj.x, obj.y);
+                ctx.rotate(obj.angle);
+
+                // Flash effect
+                if (obj.flash > 0) {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${obj.flash})`;
+                    obj.flash -= 0.05;
+                } else if (obj.type === 'module') {
+                    ctx.fillStyle = '#00f3ff';
+                } else {
+                    ctx.fillStyle = '#bc13fe';
+                }
+
+                const img = assets[obj.subtype];
+                if (img && img.complete && img.naturalHeight !== 0) {
+                    // Draw Image
+                    const size = obj.size * 4; // Scale up a bit for visibility
+                    ctx.drawImage(img, -size / 2, -size / 2, size, size);
+
+                    // Overlay flash if needed
+                    if (obj.flash > 0) {
+                        ctx.globalCompositeOperation = 'source-atop';
+                        ctx.fillStyle = `rgba(255, 255, 255, ${obj.flash})`;
+                        ctx.fillRect(-size / 2, -size / 2, size, size);
+                        ctx.globalCompositeOperation = 'source-over';
+                    }
+                } else {
+                    // Fallback to shapes
+                    if (obj.type === 'module') {
+                        ctx.fillRect(-10, -10, 20, 20);
+                    } else {
+                        ctx.beginPath();
+                        ctx.moveTo(0, -10);
+                        ctx.lineTo(5, 5);
+                        ctx.lineTo(-5, 5);
+                        ctx.fill();
+                    }
+                }
+                ctx.restore();
+
+                // Draw connection line to center if idle (optional visual flair)
+                if (obj.state === 'idle' && obj.type === 'module') {
+                    ctx.strokeStyle = 'rgba(0, 243, 255, 0.1)';
+                    ctx.beginPath();
+                    ctx.moveTo(canvas.width / 2, canvas.height / 2);
+                    ctx.lineTo(obj.x, obj.y);
+                    ctx.stroke();
+                }
+            });
+        }
+
+        // Disaster Logic
+        function updateDisasters(dt) {
+            game.asteroidTimer += dt;
+            game.radiationTimer += dt;
+
+            // 13 minutes = 780 seconds
+            if (game.asteroidTimer >= 780) {
+                triggerDisaster('asteroid');
+                game.asteroidTimer = 0;
+            }
+
+            // 23 minutes = 1380 seconds
+            if (game.radiationTimer >= 1380) {
+                triggerDisaster('radiation');
+                game.radiationTimer = 0;
+            }
+        }
+
+        function triggerDisaster(type) {
+            const warningEl = document.getElementById('warning-overlay');
+            const msg = type === 'asteroid' ? "경고: 소행성 충돌 임박!" : "경고: 우주 방사능 폭풍 접근!";
+            warningEl.textContent = msg;
+            warningEl.style.display = 'block';
+
+            setTimeout(() => {
+                warningEl.style.display = 'none';
+                applyDisasterDamage(type);
+            }, 5000);
+        }
+
+        function applyDisasterDamage(type) {
+            // Flash Effect
+            const flashEl = document.createElement('div');
+            flashEl.className = 'flash-screen';
+            document.body.appendChild(flashEl);
+            setTimeout(() => flashEl.remove(), 1500);
+
+            if (type === 'asteroid') {
+                const shield = game.items.find(i => i.id === 'asteroidshield');
+                if (shield && shield.count > 0) {
+                    shield.count--;
+                    alert("소행성 방어막이 작동하여 기지를 보호했습니다! (방어막 -1)");
+                } else {
+                    applyPenalty(0.15);
+                    alert("소행성 충돌! 모듈, 함대, 에너지가 15% 손실되었습니다.");
+                }
+            } else {
+                const shield = game.items.find(i => i.id === 'radioshield');
+                if (shield && shield.count > 0) {
+                    shield.count--;
+                    alert("방사능 차폐막이 작동하여 기지를 보호했습니다! (차폐막 -1)");
+                } else {
+                    applyPenalty(0.30);
+                    alert("방사능 피폭! 모듈, 함대, 에너지가 30% 손실되었습니다.");
+                }
+            }
+            updateDisplay();
+            renderShop();
+            renderSideShop();
+            saveGame();
+        }
+
+        function applyPenalty(percent) {
+            game.energy = Math.floor(game.energy * (1 - percent));
+            game.modules.forEach(m => m.count = Math.floor(m.count * (1 - percent)));
+            game.fleet.forEach(f => f.count = Math.floor(f.count * (1 - percent)));
+            recalculateStats();
+        }
+
+        // Game Loop
+        function gameLoop() {
+            const now = Date.now();
+            const dt = (now - game.lastTick) / 1000;
+
+            if (dt >= 0.1) {
+                // Update logic every 100ms minimum to be smooth but not crazy
+                game.energy += game.autoRate * dt;
+                game.totalEnergy += game.autoRate * dt;
+                game.lastTick = now;
+                updateDisasters(dt);
+                updateDisplay();
+                checkAffordability();
+                checkSideAffordability();
+            }
+
+            drawBackground();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Save System
+        function saveGame() {
+            if (typeof isResetting !== 'undefined' && isResetting) return; // Don't save if resetting
+
+            const saveData = {
+                energy: game.energy,
+                totalEnergy: game.totalEnergy,
+                modules: game.modules.map(m => ({ id: m.id, count: m.count })),
+                fleet: game.fleet.map(f => ({ id: f.id, count: f.count })),
+                items: game.items.map(i => ({ id: i.id, count: i.count })),
+                objects: objects.map(o => ({
+                    type: o.type, subtype: o.subtype, x: o.x, y: o.y,
+                    tx: o.tx, ty: o.ty, speed: o.speed, angle: o.angle,
+                    size: o.size, state: o.state
+                })),
+                lastSaveTime: Date.now(),
+                asteroidTimer: game.asteroidTimer,
+                radiationTimer: game.radiationTimer
+            };
+            localStorage.setItem('spaceIdleSave', JSON.stringify(saveData));
+            showSaveMessage();
+        }
+
+        function loadGame() {
+            const saveString = localStorage.getItem('spaceIdleSave');
+
+            if (saveString) {
+                try {
+                    const saveData = JSON.parse(saveString);
+                    game.energy = saveData.energy || 0;
+                    game.totalEnergy = saveData.totalEnergy || 0;
+                    game.asteroidTimer = saveData.asteroidTimer || 0;
+                    game.radiationTimer = saveData.radiationTimer || 0;
+
+                    // Restore counts and recalculate rates
+                    if (saveData.modules) {
+                        saveData.modules.forEach(savedMod => {
+                            const mod = game.modules.find(m => m.id === savedMod.id);
+                            if (mod) mod.count = savedMod.count;
+                        });
+                    }
+
+                    if (saveData.fleet) {
+                        saveData.fleet.forEach(savedFleet => {
+                            const ship = game.fleet.find(s => s.id === savedFleet.id);
+                            if (ship) ship.count = savedFleet.count;
+                        });
+                    }
+
+                    if (saveData.items) {
+                        saveData.items.forEach(savedItem => {
+                            const item = game.items.find(i => i.id === savedItem.id);
+                            if (item) item.count = savedItem.count;
+                        });
+                    }
+
+                    recalculateStats();
+
+                    // Offline Progress
+                    if (saveData.lastSaveTime) {
+                        const now = Date.now();
+                        const secondsOffline = (now - saveData.lastSaveTime) / 1000;
+
+                        if (secondsOffline > 60) {
+                            const earned = secondsOffline * game.autoRate;
+                            game.energy += earned;
+                            game.totalEnergy += earned;
+
+                            alert(`환영합니다 !\n지난 ${formatTime(secondsOffline)} 동안\n${formatNumber(earned)} 에너지를 생산했습니다.`);
+                        }
+                    }
+
+                    // Restore visuals (spawn objects for existing items)
+                    restoreVisuals(saveData.objects);
+
+                } catch (e) {
+                    console.error("Save file corrupted", e);
+                }
+            }
+        }
+
+        function recalculateStats() {
+            game.autoRate = 0;
+            game.clickPower = 1;
+
+            game.modules.forEach(m => {
+                game.autoRate += m.baseRate * m.count;
+            });
+
+            game.fleet.forEach(f => {
+                game.clickPower += f.basePower * f.count;
+            });
+        }
+
+        function restoreVisuals(savedObjects) {
+            // If we have saved objects, restore them exactly
+            if (savedObjects && Array.isArray(savedObjects) && savedObjects.length > 0) {
+                objects = savedObjects.map(o => ({
+                    ...o,
+                    flash: 0 // Reset flash state
+                }));
+                return;
+            }
+
+            // Fallback for legacy saves: Spawn objects for existing items so the screen isn't empty
+            game.modules.forEach(m => {
+                if (m.count > 0) {
+                    spawnObject('module', m.id); // Only spawn one per module type
+                }
+            });
+
+            game.fleet.forEach(f => {
+                const visualCount = f.count > 0 ? 1 + Math.floor(f.count / 10) : 0;
+                for (let i = 0; i < visualCount; i++) {
+                    if (i < 50) spawnObject('ship', f.id);
+                }
+            });
+        }
+
+        function formatTime(seconds) {
+            if (seconds < 60) return `${Math.floor(seconds)}초`;
+            if (seconds < 3600) return `${Math.floor(seconds / 60)}분`;
+            return `${Math.floor(seconds / 3600)}시간`;
+        }
+
+        function showSaveMessage() {
+            const el = document.createElement('div');
+            el.textContent = "저장됨";
+            el.style.position = 'fixed';
+            el.style.bottom = '20px';
+            el.style.right = '20px';
+            el.style.color = '#00f3ff';
+            el.style.background = 'rgba(0,0,0,0.7)';
+            el.style.padding = '5px 10px';
+            el.style.borderRadius = '5px';
+            el.style.pointerEvents = 'none';
+            el.style.opacity = '0';
+            el.style.transition = 'opacity 0.5s';
+            document.body.appendChild(el);
+
+            // Fade in
+            requestAnimationFrame(() => el.style.opacity = '1');
+
+            // Fade out
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 500);
+            }, 2000);
+        }
+
+        let isResetting = false;
+        function resetGame() {
+            if (confirm("정말로 게임을 초기화하시겠습니까?\n모든 진행 상황이 삭제됩니다.")) {
+                isResetting = true; // Prevent save on unload
+                localStorage.removeItem('spaceIdleSave');
+                location.reload();
+            }
+        }
+
+        // Auto Save every 30 seconds
+        setInterval(saveGame, 30000);
+
+        // Save on close (best effort)
+        window.addEventListener('beforeunload', () => {
+            saveGame();
+        });
+
+        // Start Game
+        init();
+
+    </script>
+</body>
+
+</html>
